@@ -1,0 +1,523 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#EDEFEE" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#121416" media="(prefers-color-scheme: dark)">
+  <meta name="color-scheme" content="light dark">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Pakhi">
+  <title>Pakhi demo · an AI assistant for small businesses</title>
+  <meta name="description" content="Try Pakhi with a made-up business: it finds clients, writes their emails, tells you who replied, and asks before it touches your PC.">
+  <link rel="icon" href="static/icons/pakhi.ico" sizes="16x16 32x32 48x48">
+  <link rel="icon" href="static/icons/icon-192.png" type="image/png" sizes="192x192">
+  <link rel="icon" href="static/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="static/icons/apple-touch-icon.png">
+  <link rel="stylesheet" href="static/style.css?v=da8bf5f1">
+</head>
+<body>
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <symbol id="doyel" viewBox="8 0 108 108">
+      <path fill="currentColor" fill-rule="evenodd" d="M12 24 L25 16 L53 60 C58 52 66 44 74 37 C79 27 93 25 98 35 L112 41 L98 46 C98 72 82 92 58 92 C44 92 36 83 31 72 Z M86.6 38.5 a3.4 3.4 0 1 0 6.8 0 a3.4 3.4 0 1 0 -6.8 0 Z M47 78 C58 64 72 56 88 54 C80 68 66 78 47 78 Z"/>
+    </symbol>
+  </svg>
+  <!-- Login -->
+  <div class="login" id="login" hidden>
+    <form class="login-card" id="loginForm" autocomplete="off">
+      <svg class="mark big" aria-hidden="true"><use href="#doyel"/></svg>
+      <h1 class="login-title" id="loginTitle">Pakhi</h1>
+      <p class="login-bn" id="loginBn">পাখি · the bird who carries your messages</p>
+      <p class="muted" id="loginPrompt">Enter your PIN to open the command center.</p>
+      <div class="login-pin">
+        <input id="pin" type="password" inputmode="numeric" autocomplete="current-password"
+               placeholder="PIN" maxlength="64" aria-label="PIN">
+      </div>
+      <div class="login-pw" hidden>
+        <input id="loginEmail" class="text" type="email" autocomplete="username" maxlength="200"
+               data-i18n-ph="setup.email" placeholder="Email" aria-label="Email">
+        <input id="loginPassword" class="text" type="password" autocomplete="current-password" maxlength="200"
+               data-i18n-ph="setup.password" placeholder="Password" aria-label="Password">
+      </div>
+      <button type="submit" class="btn primary" data-i18n="login.unlock">Unlock</button>
+      <p class="error" id="loginError" role="alert"></p>
+    </form>
+
+    <!-- First run: a new Pakhi asks who it belongs to -->
+    <form class="login-card setup-card" id="setupForm" autocomplete="off" hidden>
+      <svg class="mark big" aria-hidden="true"><use href="#doyel"/></svg>
+      <h1 class="login-title" data-i18n="setup.title">Welcome to Pakhi</h1>
+      <p class="muted" data-i18n="setup.intro">Set up your own Pakhi. It runs on this PC, with your data only.</p>
+      <div id="setupFar" class="setup-far" hidden>
+        <p data-i18n="setup.far">Set up Pakhi on the PC it is installed on: open this address there.</p>
+        <code id="setupUrl">http://localhost:8765/</code>
+      </div>
+      <div id="setupFields">
+        <fieldset>
+          <legend data-i18n="setup.you">You and your business</legend>
+          <input id="setupName" class="text" maxlength="100" autocomplete="name" data-i18n-ph="setup.name" placeholder="Your name">
+          <input id="setupBusiness" class="text" maxlength="150" autocomplete="organization" data-i18n-ph="setup.business" placeholder="Business name">
+          <input id="setupService" class="text" maxlength="150" data-i18n-ph="setup.service" placeholder="What you do (e.g. 3D printing, catering)">
+        </fieldset>
+        <fieldset>
+          <legend data-i18n="setup.login">Your login</legend>
+          <input id="setupEmail" class="text" type="email" required maxlength="200" autocomplete="username" data-i18n-ph="setup.email" placeholder="Email">
+          <input id="setupPassword" class="text" type="password" required minlength="8" maxlength="200" autocomplete="new-password" data-i18n-ph="setup.password_new" placeholder="Password (8+ characters)">
+          <input id="setupPassword2" class="text" type="password" required minlength="8" maxlength="200" autocomplete="new-password" data-i18n-ph="setup.password_again" placeholder="Password again">
+        </fieldset>
+        <fieldset>
+          <legend data-i18n="setup.optional">Connect (you can do this later)</legend>
+          <label class="setup-help"><span data-i18n="setup.gmail_help">Gmail, to email clients and read their replies:</span>
+            <a href="https://myaccount.google.com/apppasswords" target="_blank" rel="noopener" data-i18n="setup.get_app_pw">make an app password</a></label>
+          <input id="setupGmail" class="text" type="email" maxlength="200" data-i18n-ph="setup.gmail" placeholder="Gmail address (empty: the email above)">
+          <input id="setupGmailPw" class="text" type="password" maxlength="100" autocomplete="off" data-i18n-ph="setup.gmail_pw" placeholder="Gmail app password (16 letters)">
+          <label class="setup-help"><span data-i18n="setup.gemini_help">Gemini, Pakhi's brain (free):</span>
+            <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener" data-i18n="setup.get_key">get a key</a></label>
+          <input id="setupGemini" class="text" type="password" maxlength="200" autocomplete="off" data-i18n-ph="setup.gemini" placeholder="Gemini API key">
+          <label class="setup-help"><span data-i18n="setup.fb_help">Facebook page, for your portfolio:</span>
+            <a href="https://developers.facebook.com/tools/explorer/" target="_blank" rel="noopener" data-i18n="setup.get_token">get a page token</a></label>
+          <input id="setupFb" class="text" type="password" maxlength="2000" autocomplete="off" data-i18n-ph="setup.fb" placeholder="Facebook page token">
+        </fieldset>
+        <button type="submit" class="btn primary" data-i18n="setup.start">Start Pakhi</button>
+      </div>
+      <p class="error" id="setupError" role="alert"></p>
+    </form>
+  </div>
+
+  <div class="shell" id="shell" hidden>
+    <aside class="rail">
+      <div class="brand">
+        <svg class="mark" id="orb" aria-hidden="true"><use href="#doyel"/></svg>
+        <div class="brand-text">
+          <div class="brand-name" id="brandName">Pakhi</div>
+          <div class="brand-sub" id="brandSub">the bird who carries your messages</div>
+        </div>
+      </div>
+      <nav class="nav" aria-label="Sections">
+        <button data-tab="chat" class="active"><svg viewBox="0 0 24 24"><path d="M4 5h16v11H8l-4 4z"/></svg><span data-i18n="nav.chat">Chat</span></button>
+        <button data-tab="dashboard"><svg viewBox="0 0 24 24"><path d="M4 4h7v7H4zM13 4h7v4h-7zM13 10h7v10h-7zM4 13h7v7H4z"/></svg><span data-i18n="nav.pipeline">Pipeline</span><b class="badge" id="replyBadge" hidden>0</b></button>
+        <button data-tab="outreach"><svg viewBox="0 0 24 24"><path d="M3 7l9 6 9-6M3 7v10h18V7M3 7l9-4 9 4"/></svg><span data-i18n="nav.outreach">Outreach</span><b class="badge" id="draftBadge" hidden>0</b></button>
+        <button data-tab="remote"><svg viewBox="0 0 24 24"><path d="M3 4h18v12H3zM8 20h8M12 16v4"/></svg><span data-i18n="nav.remote">Remote</span></button>
+        <button data-tab="camera"><svg viewBox="0 0 24 24"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg><span data-i18n="nav.camera">Camera</span></button>
+        <button data-tab="insights"><svg viewBox="0 0 24 24"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-4 10.5c.8.8 1 1.6 1 2.5h6c0-.9.2-1.7 1-2.5A6 6 0 0 0 12 3z"/></svg><span data-i18n="nav.insights">Insights</span></button>
+        <button data-tab="system"><svg viewBox="0 0 24 24"><path d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM3 12h2M19 12h2M12 3v2M12 19v2M5.6 5.6l1.4 1.4M17 17l1.4 1.4M5.6 18.4 7 17M17 7l1.4-1.4"/></svg><span data-i18n="nav.system">System</span><b class="badge warn" id="pendingBadge" hidden>0</b></button>
+      </nav>
+      <div class="rail-foot">
+        <div class="presence" id="presence"><span class="dot"></span><span id="presenceText">-</span></div>
+        <div class="conn" id="conn"><span class="dot"></span><span>offline</span></div>
+      </div>
+    </aside>
+
+    <main>
+
+      <div class="demo-banner" role="note">
+        <svg class="mark" aria-hidden="true"><use href="#doyel"/></svg>
+        <span class="grow"><b>Demo.</b> <span lang="bn">সব নাম আর তথ্য বানানো, কোনো email যায় না।</span>
+          <span class="demo-en">Everything here is made up; no email is sent.</span></span>
+        <label class="demo-pick"><span lang="bn">উদাহরণ</span> <select id="demoBiz" aria-label="Example business"></select></label>
+        <a class="btn small-btn primary" href="https://github.com/neo3dprintingstudio-ux/pakhi/releases/latest" target="_blank" rel="noopener">Get Pakhi</a>
+      </div>
+      <div class="remote-banner" id="remoteBanner" hidden><span class="dot"></span><span class="grow" id="remoteBannerText"></span>
+        <button class="btn small-btn" id="remoteBannerStop" data-i18n="rm.stop">Stop</button></div>
+      <!-- Chat -->
+      <section class="tab chat active" id="tab-chat">
+        <header class="tab-head">
+          <h1 data-i18n="chat.title">Chat</h1>
+          <div class="voice-ctl">
+            <select id="modelSelect" class="model-select" aria-label="AI model" title="Which AI answers. Auto picks per job."></select>
+            <select id="voiceSelect" aria-label="Voice" title="Voice for spoken replies"></select>
+            <label class="switch"><input type="checkbox" id="speakToggle"><span></span><b data-i18n="chat.speak">Speak replies</b></label>
+          </div>
+        </header>
+        <div class="messages" id="messages" aria-live="polite"></div>
+        <div class="dock">
+          <div class="chips" id="chips">
+            <button data-cmd="status" data-cmd-bn="অবস্থা কী?" data-i18n="chip.status">Status</button>
+            <button data-cmd="who replied?" data-cmd-bn="কে রিপ্লাই দিয়েছে?" data-i18n="chip.replied">Who replied?</button>
+            <button data-cmd="show new leads" data-cmd-bn="নতুন লিড দেখাও" data-i18n="chip.new">New leads</button>
+            <button data-cmd="what did you learn?" data-cmd-bn="কী শিখেছ?" data-i18n="chip.learned">Learned</button>
+            <button data-cmd="screenshot" data-cmd-bn="স্ক্রিনশট নাও" data-i18n="chip.shot">Screenshot</button>
+            <button data-cmd="pc status" data-cmd-bn="পিসির অবস্থা" data-i18n="chip.pc">PC status</button>
+            <button data-cmd="pending" data-cmd-bn="পেন্ডিং" data-i18n="chip.pending">Pending</button>
+            <button data-cmd="help" data-cmd-bn="সাহায্য" data-i18n="chip.help">Help</button>
+          </div>
+          <form class="composer" id="composer">
+            <button type="button" class="lang-btn" id="langBtn" aria-label="Language" title="Language: বাংলা / English">বাং</button>
+            <button type="button" class="mic" id="micBtn" aria-label="Voice input" title="Voice input (Ctrl+Space)">
+              <svg viewBox="0 0 24 24"><path d="M12 3a3 3 0 0 0-3 3v6a3 3 0 0 0 6 0V6a3 3 0 0 0-3-3zM5 11a7 7 0 0 0 14 0M12 18v3"/></svg>
+            </button>
+            <input id="input" autocomplete="off" enterkeyhint="send" placeholder="Give Pakhi a command…" maxlength="4000" aria-label="Command">
+            <button type="submit" class="send" aria-label="Send"><svg viewBox="0 0 24 24"><path d="M4 12 20 4l-6 16-3-7z"/></svg></button>
+          </form>
+          <div class="hint" id="voiceHint"></div>
+        </div>
+      </section>
+
+      <!-- Pipeline -->
+      <section class="tab" id="tab-dashboard">
+        <header class="tab-head"><h1 data-i18n="nav.pipeline">Pipeline</h1><span class="muted small" id="updatedAt"></span></header>
+        <div class="scroll">
+          <div class="stats" id="stats"></div>
+          <div class="panel">
+            <div class="panel-head">
+              <h2 data-i18n="pipe.leads">Leads</h2>
+              <div class="seg" id="leadFilters">
+                <button data-v="" class="active" data-i18n="f.all">All</button><button data-v="new" data-i18n="st.new">New</button><button data-v="emailed" data-i18n="st.emailed">Emailed</button><button data-v="replied" data-i18n="st.replied">Replied</button>
+              </div>
+              <input type="search" id="leadSearch" placeholder="Search leads" aria-label="Search leads" data-i18n-ph="pipe.search">
+            </div>
+            <table class="table" id="leadsTable">
+              <thead><tr><th data-i18n="th.lead">Lead</th><th data-i18n="th.company">Company</th><th data-i18n="th.status">Status</th><th data-i18n="th.sent">Sent</th><th data-i18n="th.last">Last contact</th></tr></thead>
+              <tbody></tbody>
+            </table>
+          </div>
+          <div class="grid2">
+            <div class="panel">
+              <div class="panel-head">
+                <h2 data-i18n="pipe.emails">Email log</h2>
+                <div class="seg" id="emailFilters"><button data-v="" class="active" data-i18n="f.all">All</button><button data-v="out" data-i18n="f.sent">Sent</button><button data-v="in" data-i18n="f.replies">Replies</button></div>
+              </div>
+              <ul class="log" id="emailLog"></ul>
+            </div>
+            <div class="panel">
+              <div class="panel-head"><h2 data-i18n="pipe.alerts">Alerts</h2></div>
+              <ul class="log" id="alertLog"></ul>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Outreach: client hunting and email on autopilot -->
+      <section class="tab" id="tab-outreach">
+        <header class="tab-head out-head">
+          <h1>Outreach</h1>
+          <label class="switch big-switch" title="Hunt for clients and email them automatically">
+            <input type="checkbox" id="autopilot"><span></span><b>Autopilot</b></label>
+        </header>
+        <div class="scroll out">
+          <p class="out-next" id="outNext"></p>
+          <div class="out-setup" id="outSetup" hidden></div>
+
+          <section class="out-block">
+            <div class="out-row">
+              <h2>Pipeline</h2>
+              <span class="muted small" id="outToday"></span>
+              <button class="btn" id="huntBtn">Find clients now</button>
+            </div>
+            <div class="layers" id="layers"></div>
+          </section>
+
+          <div class="out-cols">
+            <section class="out-block">
+              <div class="out-row"><h2>Waiting for you</h2><span class="muted small" id="draftCount"></span></div>
+              <div id="drafts" class="drafts"></div>
+              <div class="out-row sub"><h3>Sent recently</h3></div>
+              <ul class="sent-list" id="sentList"></ul>
+            </section>
+            <section class="out-block">
+              <div class="out-row"><h2>What Pakhi did</h2></div>
+              <ul class="activity" id="activity"></ul>
+            </section>
+          </div>
+
+          <section class="out-block">
+            <div class="out-row">
+              <h2>Portfolio</h2><span class="muted small" id="pfStatus"></span>
+              <a class="btn ghost" id="pfPdf" href="/api/portfolio/pdf" target="_blank" hidden>Portfolio PDF</a>
+              <button class="btn" id="pfSync">Update from Facebook</button>
+            </div>
+            <div class="pf-grid" id="pfGrid"></div>
+          </section>
+
+          <section class="out-block">
+            <div class="out-row"><h2>Your business</h2><span class="muted small">Pakhi writes every email from this. Facebook fills the gaps.</span></div>
+            <form id="profileForm" class="profile">
+              <label>Business name<input name="business_name" maxlength="120"></label>
+              <label>Your name (signs the emails)<input name="owner_name" maxlength="80"></label>
+              <label>Phone<input name="phone" maxlength="40"></label>
+              <label>Website or Facebook page<input name="website" maxlength="200"></label>
+              <label>Find clients in<input name="city" maxlength="300" placeholder="Dhaka; Chattogram; all Bangladesh"></label>
+              <label>Email language<select name="email_language"><option>English</option><option>Bangla</option></select></label>
+              <label class="wide">What you make, for whom<textarea name="offer" rows="3" maxlength="1200" placeholder="Custom 3D printed prototypes, architectural models, replacement parts and gifts, from one piece to small batches."></textarea></label>
+              <label>Materials and machines<textarea name="materials" rows="2" maxlength="600" placeholder="PLA, PETG, TPU, resin · 220×220 mm bed"></textarea></label>
+              <label>Prices and turnaround Pakhi may quote<textarea name="price_notes" rows="2" maxlength="600" placeholder="Leave empty and Pakhi never quotes a price; it asks you first."></textarea></label>
+              <label class="wide">Who to target (one per line)<textarea name="targets" rows="4" maxlength="2000"></textarea></label>
+              <label class="check wide"><input type="checkbox" name="let_pakhi_choose"> Also try groups Pakhi picks from your Facebook work</label>
+              <div class="wide form-foot"><span class="muted small" id="profileSaved"></span><button class="btn primary" type="submit">Save</button></div>
+            </form>
+            <div class="out-limits">
+              <label>Emails a day<input type="number" id="dailyLimit" min="1" max="80"></label>
+              <label>From<input type="number" id="startHour" min="0" max="23"></label>
+              <label>To<input type="number" id="endHour" min="1" max="24"></label>
+              <label class="check"><input type="checkbox" id="autoReply"> Answer interested clients by itself</label>
+            </div>
+          </section>
+        </div>
+      </section>
+
+      <!-- Insights -->
+      <section class="tab" id="tab-insights">
+        <header class="tab-head"><h1 data-i18n="ins.title">Learned insights</h1>
+          <input type="search" id="insightSearch" placeholder="Filter insights" aria-label="Filter insights" data-i18n-ph="ins.filter"></header>
+        <div class="scroll">
+          <div class="topics" id="topicChips"></div>
+          <div class="insights" id="insightGrid"></div>
+          <div class="panel learned-panel">
+            <div class="panel-head"><h2 data-i18n="lrn.title">Commands I learned</h2><span class="muted small" id="learnedCount"></span></div>
+            <p class="muted small" data-i18n="lrn.note">When I didn't know a phrase, Gemma or Gemini worked it out (or you taught me). Next time it works instantly.</p>
+            <ul class="learned-list" id="learnedList"></ul>
+          </div>
+        </div>
+      </section>
+
+      <!-- Camera: Pakhi's eyes (a Wi-Fi camera on the home network) -->
+      <section class="tab" id="tab-camera">
+        <header class="tab-head"><h1 data-i18n="nav.camera">Camera</h1>
+          <div class="cam-actions">
+            <button class="btn" id="camHd" aria-pressed="false">HD</button>
+            <button class="btn" id="camShot" data-i18n="cam.photo">Photo</button>
+          </div>
+        </header>
+        <div class="cam-body">
+          <div class="cam-setup panel" id="camSetup" hidden>
+            <h2 data-i18n="cam.setup_title">Give Pakhi her eyes</h2>
+            <p class="muted" data-i18n="cam.setup_body">Pakhi reads your Wi-Fi camera directly on the home network (not through Imou's cloud). The PC and the camera must be on the same Wi-Fi.</p>
+            <div class="cam-find">
+              <button class="btn" id="camFind" data-i18n="cam.find">Find the camera</button>
+              <span class="muted small" id="camFindNote"></span>
+            </div>
+            <div class="cam-found" id="camFound"></div>
+            <form class="cam-form" id="camForm" autocomplete="off">
+              <label><span data-i18n="cam.ip">Camera IP address</span>
+                <input class="text" id="camIp" inputmode="decimal" placeholder="192.168.68.20" spellcheck="false"></label>
+              <label><span data-i18n="cam.password">Safety code (on the camera's label)</span>
+                <input class="text" id="camPw" type="password" autocomplete="new-password" spellcheck="false"></label>
+              <details class="cam-more"><summary data-i18n="cam.more">Other camera or user name</summary>
+                <label><span data-i18n="cam.user">User name</span><input class="text" id="camUser" placeholder="admin" spellcheck="false"></label>
+                <label><span data-i18n="cam.url">Full video address (rtsp://…), only for other brands</span>
+                  <input class="text" id="camUrl" placeholder="rtsp://…" spellcheck="false"></label>
+              </details>
+              <p class="muted small" data-i18n="cam.where">Imou Life app → the camera → ⚙ → Device details shows the IP. The safety code is printed on the camera's bottom label. If Pakhi says the port is closed, turn on ONVIF in the camera's settings in Imou Life.</p>
+              <div class="cam-form-actions"><button class="btn primary" type="submit" data-i18n="cam.save">Save and connect</button>
+                <span class="small" id="camFormMsg" role="status"></span></div>
+            </form>
+          </div>
+          <div class="cam-main" id="camMain" hidden>
+            <div class="cam-view" id="camView">
+              <img id="camImg" alt="Camera, live">
+              <div class="cam-msg" id="camMsg" hidden></div>
+              <div class="cam-ptz" id="camPtz" aria-label="Turn the camera">
+                <button data-dir="up" aria-label="Turn up"></button>
+                <button data-dir="left" aria-label="Turn left"></button>
+                <button data-dir="home" aria-label="Back to the home position"></button>
+                <button data-dir="right" aria-label="Turn right"></button>
+                <button data-dir="down" aria-label="Turn down"></button>
+              </div>
+            </div>
+            <form class="cam-ask" id="camAsk">
+              <input class="text" id="camQ" autocomplete="off" data-i18n-ph="cam.ask_ph" placeholder="Ask Pakhi about what she sees">
+              <button class="btn primary" type="submit" data-i18n="cam.ask">Ask</button>
+            </form>
+            <div class="cam-answer" id="camAnswer" hidden></div>
+            <div class="panel cam-alerts">
+              <div class="panel-head"><h2 data-i18n="cam.alerts">Movement alerts</h2>
+                <label class="switch" aria-label="Movement alerts on or off"><input type="checkbox" id="camMotion"><span></span></label></div>
+              <p class="muted small" data-i18n="cam.alerts_note">When something moves, Pakhi saves a photo and tells your phone, with a line about what she saw.</p>
+              <div class="cam-alert-opts">
+                <label><span data-i18n="cam.sens">How easily</span>
+                  <select id="camSens"><option value="low" data-i18n="cam.sens.low">Only big movement</option>
+                    <option value="medium" data-i18n="cam.sens.medium">Normal</option>
+                    <option value="high" data-i18n="cam.sens.high">Small movement too</option></select></label>
+                <label class="switch"><input type="checkbox" id="camAway"><span></span><b data-i18n="cam.away_only">Only when I'm away from the PC</b></label>
+                <label class="switch"><input type="checkbox" id="camDescribe"><span></span><b data-i18n="cam.describe">Say what she saw (uses the AI)</b></label>
+              </div>
+              <div class="cam-events" id="camEvents"></div>
+            </div>
+            <button class="btn ghost cam-change" id="camChange" data-i18n="cam.change">Change camera settings</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Remote: this PC's screen, mouse and keyboard from the phone -->
+      <section class="tab" id="tab-remote">
+        <header class="tab-head rm-head"><h1 data-i18n="nav.remote">Remote</h1>
+          <div class="rm-actions">
+            <select id="rmQuality" aria-label="Picture quality">
+              <option value="low" data-i18n="rm.q.low">Fast</option>
+              <option value="medium" data-i18n="rm.q.medium">Balanced</option>
+              <option value="high" data-i18n="rm.q.high">Sharp</option>
+            </select>
+            <button class="btn" id="rmToggle" data-i18n="rm.start">Start</button>
+          </div>
+        </header>
+        <div class="rm-stage" id="rmStage">
+          <div class="rm-view" id="rmView" hidden><canvas id="rmCanvas"></canvas></div>
+          <div class="rm-cursor" id="rmCursor" hidden></div>
+          <div class="rm-idle" id="rmIdle">
+            <svg viewBox="0 0 24 24" class="rm-idle-icon"><path d="M3 4h18v12H3zM8 20h8M12 16v4"/></svg>
+            <h2 data-i18n="rm.idle_title">Use this PC from your phone</h2>
+            <p class="muted" data-i18n="rm.idle_body">Tap = click · hold = right-click · drag = scroll · pinch = zoom · ⌨ = keyboard</p>
+            <button class="btn primary" id="rmStartBig" data-i18n="rm.start">Start</button>
+            <p class="muted small" data-i18n="rm.idle_note">The PC shows a notice while it's being controlled. It stops by itself a minute after you leave.</p>
+          </div>
+          <div class="rm-info" id="rmInfo" hidden></div>
+        </div>
+        <div class="rm-pad" id="rmPad" hidden>
+          <div class="rm-pad-surface" id="rmPadSurface" aria-label="Touchpad"><span data-i18n="rm.pad_hint">Slide to move · tap to click · two fingers to scroll or right-click</span></div>
+          <div class="rm-pad-scroll" id="rmPadScroll" aria-label="Scroll strip"></div>
+          <div class="rm-pad-buttons"><button id="rmPadL" aria-label="Left button">L</button><button id="rmPadR" aria-label="Right button">R</button></div>
+        </div>
+        <dialog class="rm-files" id="rmFiles">
+          <div class="rm-files-head">
+            <button class="btn" id="rmFilesUp" data-i18n="rm.up">Up</button>
+            <div class="rm-files-path" id="rmFilesPath"></div>
+            <button class="btn" id="rmFilesClose" data-i18n="rm.close">Close</button>
+          </div>
+          <div class="rm-files-send">
+            <label class="btn primary"><input type="file" id="rmFilesPick" multiple hidden><span data-i18n="rm.send_pc">Send files to the PC</span></label>
+            <span class="muted small" id="rmFilesNote" data-i18n="rm.send_note">They go to Downloads/From phone on the PC.</span>
+          </div>
+          <ul class="rm-files-list" id="rmFilesList"></ul>
+        </dialog>
+        <div class="rm-bar" id="rmBar" hidden>
+          <button data-rm="mode" class="rm-mode" id="rmMode" title="Switch between touchpad and direct touch">Touchpad</button>
+          <button data-rm="sound" id="rmSound" aria-label="PC sound on the phone" data-i18n="rm.sound">Sound</button>
+          <button data-rm="paste" data-i18n="rm.paste" title="Paste what you copied on the phone into the PC">Paste to PC</button>
+          <button data-rm="copy" data-i18n="rm.copy" title="Copy what's selected on the PC to the phone">Copy from PC</button>
+          <button data-rm="files" data-i18n="rm.files">Files</button>
+          <button data-rm="autokbd" id="rmAutoKbd" data-i18n="rm.autokbd" title="Open the phone keyboard by itself when you tap a text box on the PC">Auto keyboard</button>
+          <button data-rm="lclick" class="rm-pad-only" aria-label="Left click">L</button><button data-rm="rclick" class="rm-pad-only" aria-label="Right click">R</button>
+          <button data-rk="kbd" class="rm-kbd" aria-label="Keyboard">⌨</button>
+          <button data-rm="drag" class="rm-touch-only">Drag</button>
+          <button data-rk="enter">Enter</button><button data-rk="backspace" aria-label="Backspace">⌫</button>
+          <button data-rk="esc">Esc</button><button data-rk="tab">Tab</button><button data-rk="win">Win</button>
+          <button data-rk="alt+tab">Alt+Tab</button><button data-rk="ctrl+c">Ctrl+C</button><button data-rk="ctrl+v">Ctrl+V</button>
+          <button data-rk="ctrl+z">Ctrl+Z</button><button data-rk="ctrl+a">Ctrl+A</button>
+          <button data-rk="left" aria-label="Left">←</button><button data-rk="up" aria-label="Up">↑</button>
+          <button data-rk="down" aria-label="Down">↓</button><button data-rk="right" aria-label="Right">→</button>
+          <button data-rk="volumedown" aria-label="Volume down">Vol−</button><button data-rk="volumeup" aria-label="Volume up">Vol+</button>
+          <button data-rk="playpause" aria-label="Play or pause">⏯</button>
+          <button data-rm="zoomout" aria-label="Zoom out">−</button><button data-rm="fit">Fit</button><button data-rm="zoomin" aria-label="Zoom in">+</button>
+          <button data-rm="full" aria-label="Full screen">⛶</button>
+          <button data-rm="arrange" class="rm-arrange" data-i18n="rm.arrange" title="Choose which buttons show, and their order">Arrange</button>
+        </div>
+        <dialog class="rm-arrange-dlg" id="rmArrange">
+          <h2 data-i18n="rm.arrange_title">Arrange the remote bar</h2>
+          <p class="muted small" data-i18n="rm.arrange_note">Tick the buttons you want. Move the important ones to the top: they show first.</p>
+          <ul class="rm-arrange-list" id="rmArrangeList"></ul>
+          <div class="rm-arrange-foot">
+            <button class="btn ghost" id="rmArrangeReset" data-i18n="rm.arrange_reset">Reset</button>
+            <button class="btn primary" id="rmArrangeDone" data-i18n="rm.arrange_done">Done</button>
+          </div>
+        </dialog>
+        <input id="rmKeys" class="rm-keys" type="text" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" aria-label="Type on the PC">
+      </section>
+
+      <!-- System -->
+      <section class="tab" id="tab-system">
+        <header class="tab-head"><h1 data-i18n="nav.system">System</h1><button class="btn ghost" id="logoutBtn" data-i18n="sys.logout">Log out</button></header>
+        <div class="scroll">
+          <div class="panel">
+            <div class="panel-head"><h2 data-i18n="sys.waiting">Waiting for your approval</h2></div>
+            <div id="pendingList"></div>
+          </div>
+          <div class="panel" id="phonePanel">
+            <div class="panel-head"><h2 data-i18n="phone.title">Phone app</h2><span class="muted small" id="apkVersion"></span></div>
+            <p class="muted small" data-i18n="phone.note">Open this page on your Android phone (over Tailscale), tap Download, install it, then tap "Open in app".</p>
+            <div class="row-btns">
+              <a class="btn primary" id="apkDownload" href="https://github.com/neo3dprintingstudio-ux/pakhi/releases/latest" target="_blank" rel="noopener" data-i18n="phone.download">Download Android app</a>
+              <a class="btn" id="apkSetup" href="#" data-i18n="phone.open">Open in app</a>
+            </div>
+            <div class="phone-voice" id="phoneVoice" hidden>
+              <label for="phoneVoiceSelect" data-i18n="phone.voice">Pakhi's voice on this phone</label>
+              <div class="row-btns"><select id="phoneVoiceSelect"></select>
+                <button class="btn" type="button" id="phoneVoiceTry" data-i18n="phone.voiceTry">Listen</button></div>
+              <label for="phonePitch" data-i18n="phone.pitch">How high the voice is</label>
+              <select id="phonePitch">
+                <option value="1" data-i18n="phone.pitch1">Normal</option>
+                <option value="1.2" data-i18n="phone.pitch2">A little higher</option>
+                <option value="1.4" data-i18n="phone.pitch3">Higher (more female)</option>
+              </select>
+              <p class="muted small" data-i18n="phone.voiceNote">♀ marks voices that sound female. Pick one and press Listen.</p>
+              <div class="row-btns call-helper-row"><span id="callHelperState" class="small"></span>
+                <button class="btn" type="button" id="callHelperSetup" data-i18n="phone.helperOn">Turn on</button></div>
+            </div>
+            <p class="muted small"><span data-i18n="phone.address">Address for the app:</span> <code id="phoneAddress"></code></p>
+            <div class="qr-row" id="qrRow" hidden>
+              <figure class="qr"><div id="qrDownload"></div><figcaption data-i18n="qr.download">1 · Scan to download</figcaption></figure>
+              <figure class="qr"><div id="qrConnect"></div><figcaption data-i18n="qr.connect">2 · Scan to connect</figcaption></figure>
+            </div>
+            <p class="muted small" id="qrNote"></p>
+          </div>
+          <div class="panel" id="pwPanel" hidden>
+            <div class="panel-head"><h2 data-i18n="pw.title">Login password</h2><span class="muted small" id="pwEmail"></span></div>
+            <form class="pw-form" id="pwForm" autocomplete="off">
+              <input id="pwOld" type="password" required maxlength="200" autocomplete="current-password" data-i18n-ph="pw.old" placeholder="Current password">
+              <input id="pwNew" type="password" required minlength="8" maxlength="200" autocomplete="new-password" data-i18n-ph="pw.new" placeholder="New password (8+ characters)">
+              <button class="btn" type="submit" data-i18n="pw.change">Change password</button>
+            </form>
+            <p class="small" id="pwStatus" role="status"></p>
+          </div>
+          <div class="panel">
+            <div class="panel-head"><h2 data-i18n="upd.title">Updates</h2><span class="muted small" id="appVersion"></span></div>
+            <p class="muted small" data-i18n="upd.note">Updates replace only Pakhi's program. Your data, settings, PIN and Business folder stay. The current version is backed up first.</p>
+            <div class="row-btns">
+              <button class="btn" id="updCheck" data-i18n="upd.check">Check for update</button>
+              <label class="btn" for="updFile"><span data-i18n="upd.file">Install update file…</span></label>
+              <input type="file" id="updFile" accept=".zip" hidden>
+              <button class="btn ghost" id="updRollback" data-i18n="upd.rollback">Restore previous version</button>
+            </div>
+            <p class="small" id="updStatus" role="status"></p>
+          </div>
+          <div class="panel">
+            <div class="panel-head"><h2 data-i18n="sys.presence">Presence</h2></div>
+            <p class="muted small" data-i18n="sys.presence_note">When you're away, client replies and agent approval requests are also emailed to your admin address.</p>
+            <div class="seg" id="presenceMode"><button data-v="auto" data-i18n="pm.auto">Auto</button><button data-v="here" data-i18n="pm.here">At PC</button><button data-v="away" data-i18n="pm.away">Away</button></div>
+          </div>
+          <div class="panel">
+            <div class="panel-head"><h2 data-i18n="sys.integrations">Integrations</h2></div>
+            <ul class="status-list" id="statusList"></ul>
+            <div class="row-btns">
+              <button class="btn" data-test="desktop" data-i18n="sys.test_desktop">Test desktop alert</button>
+              <button class="btn" data-test="email" data-i18n="sys.test_email">Test email alert</button>
+              <button class="btn" id="checkReplies" data-i18n="sys.check">Check replies now</button>
+            </div>
+          </div>
+          <div class="panel">
+            <div class="panel-head"><h2 data-i18n="sys.policy">PC control policy</h2></div>
+            <ul class="status-list" id="policyList"></ul>
+          </div>
+          <div class="panel">
+            <div class="panel-head"><h2>Agent API</h2></div>
+            <p class="muted small">Your agent calls this server with <code>Authorization: Bearer &lt;token&gt;</code>. Keep the token secret.</p>
+            <div class="token"><code id="agentToken">••••••••</code><button class="btn ghost" id="revealToken">Show</button></div>
+            <p class="muted small">API reference: <a href="/api/docs" target="_blank" rel="noopener">/api/docs</a> (needs this browser's login).</p>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <div class="toasts" id="toasts" aria-live="assertive"></div>
+  <!-- Voice mode: Pakhi's orb fills the app and moves with the voice -->
+  <div class="voice-stage" id="voiceStage" hidden>
+    <canvas id="voiceCanvas" aria-hidden="true"></canvas>
+    <div class="vs-hud">
+      <div class="vs-top"><span class="vs-name" id="vsName">Pakhi</span><span class="vs-state" id="vsState"></span></div>
+      <button type="button" class="vs-core" id="vsCore" aria-label="Talk"></button>
+      <div class="vs-caption" id="vsCaption"></div>
+      <div class="vs-controls">
+        <button type="button" class="btn primary vs-talk" id="vsTalk"><svg viewBox="0 0 24 24"><path d="M12 3a3 3 0 0 0-3 3v6a3 3 0 0 0 6 0V6a3 3 0 0 0-3-3zM5 11a7 7 0 0 0 14 0M12 18v3"/></svg><span>Talk</span></button>
+        <button type="button" class="btn" id="vsMin" data-i18n="vs.min">Show chat</button>
+        <button type="button" class="btn" id="vsOff" data-i18n="vs.off">Voice off</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="static/demo-data.js?v=50d443de"></script>
+  <script src="static/demo.js?v=3122231c"></script>
+  <script src="static/app.js?v=f978d5f2"></script>
+</body>
+</html>
