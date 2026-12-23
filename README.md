@@ -4,7 +4,7 @@ Pakhi is an AI assistant for your small business that runs on your own Windows P
 
 ## Download
 
-**[Download the latest Pakhi-Setup zip](../../releases/latest)** (open "Assets" and click `Pakhi-Setup-….zip`)
+**[Download the latest Pakhi zip](../../releases/latest)** (open "Assets" and click `Pakhi-….zip`)
 
 ## Install (Windows 10/11)
 
