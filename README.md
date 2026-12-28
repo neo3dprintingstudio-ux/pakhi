@@ -28,6 +28,8 @@
 
 **PC**
 - App খোলা, file খোঁজা, screenshot, PC-র অবস্থা দেখা।
+- App, website, YouTube-এর ভিডিও বা app-এর ভেতরের chat, নাম বললেই খোলে। একই site একই tab-এ থাকে।
+- এক কথায় কয়েকটা কাজ: "YouTube আর Gmail খোলো"।
 - ফোন থেকে PC-র screen দেখা আর চালানো।
 - Downloads গুছানো (চালু করলে)।
 
@@ -37,7 +39,9 @@
 - Camera দিয়ে printer-এ নজর রাখা।
 
 **কথা বলা**
-- বাংলায় কথা শোনে আর বলে। Hands-free চালু থাকলে "পাখি" বলে ডাকলেই হয়।
+- বাংলায় কথা শোনে আর বলে।
+- ফোনের **PC-কে বলুন** বোতাম একবার চাপলে শুনতে থাকে, একটার পর একটা কাজ বলা যায়। "বাস" বললে থামে। PC-তে mic লাগে না।
+- খোলা-বন্ধের কাজ চুপচাপ করে। কথা বলে উত্তর দিতে, অনুমতি চাইতে, বা কাজ না হলে।
 
 ## কী কী লাগবে
 
@@ -100,9 +104,12 @@ iPhone-এ আলাদা app নেই। Safari-তে ওই ঠিকান
 | `kal sokal 10 tay Karim ke phone korte mone koraio` | সময়মতো ফোন বাজায় |
 | `aj packing er jonno 500 taka khoroch` | খরচ লিখে রাখে |
 | `screenshot nao` | PC-র ছবি দেখায় |
+| `youtube e lofi gan chalao` | PC-তে ভিডিওটা খোলে |
+| `2 number video ta chalao` | সামনের পেজের দ্বিতীয় ভিডিও |
+| `window minimize koro` | সামনের window নামায় |
 | `help` | সব command |
 
-মুখের ভাষা বুঝতে Gemini বা Gemma লাগে। কোনোটাই না থাকলে `help`-এ লেখা command-গুলো চলে।
+মুখের ভাষা বুঝতে Gemini বা Gemma লাগে। App, website আর window-র সোজা কাজ আর `help`-এ লেখা command-গুলো AI ছাড়াই চলে।
 
 ## আপনার তথ্য আর নিরাপত্তা
 
@@ -117,6 +124,8 @@ iPhone-এ আলাদা app নেই। Safari-তে ওই ঠিকান
 - PC বন্ধ থাকলে ফোনের app কাজ করে না।
 - নিজে থেকে Facebook বা Instagram-এ message পাঠায় না।
 - দাম নিজে ঠিক করে না।
+- নাম ধরে শুধু খোলে। Send, Allow, Delete বা Buy-এর মতো বোতামে ওভাবে চাপে না।
+- কোলাহলে বা ফোন ভুল শুনলে ভুল বুঝতে পারে।
 - AI ভুল করতে পারে। দরকারি লেখা পাঠানোর আগে একবার পড়ে নিন।
 - Mac আর Linux-এ চলে না। iPhone-এ আলাদা app নেই।
 
@@ -145,9 +154,9 @@ An AI assistant for small businesses that runs on your own Windows PC. It unders
 - **Messages:** writes WhatsApp, Facebook and Instagram messages. WhatsApp goes out only with your OK; Facebook and Instagram you send yourself.
 - **Writing:** letters, notices and company profiles as Word and PDF; titles, captions and hashtags for your reels; a portfolio page from your Facebook page.
 - **Every day:** reminders that ring your phone, spending notes with an Excel download, and a memory for what you tell it.
-- **Your PC:** opens apps, finds files, takes screenshots, tidies Downloads if you switch that on, and lets you see and control the PC from your phone.
+- **Your PC:** opens apps, websites, YouTube videos and chats inside an app by name (the same site stays in the same tab), finds files, takes screenshots, tidies Downloads if you switch that on, and lets you see and control the PC from your phone.
 - **3D printing, if you need it:** view STL and 3MF files on the phone, work out print costs from a sliced file, and watch the printer through a camera.
-- **Voice:** listens and speaks, in Bangla or English.
+- **Voice:** listens and speaks, in Bangla or English. On the phone, press **Tell the PC** once and give one order after another; say "bas" to stop. The PC needs no microphone. She opens things without talking, and speaks for answers, questions and problems.
 
 ## What you need
 
@@ -196,7 +205,8 @@ On an iPhone there is no app: open the address in Safari, then Share → **Add t
 
 - The phone app doesn't work while the PC is off.
 - It doesn't send Facebook or Instagram messages itself, and it doesn't set your prices.
-- AI makes mistakes: read important text before you send it.
+- When she opens something by name she never presses buttons like Send, Allow, Delete or Buy.
+- AI makes mistakes, and phones mishear: read important text before you send it.
 - There is no Mac, Linux or iPhone app.
 
 ## Updates and help
