@@ -12,6 +12,7 @@
 
 **Client আর যোগাযোগ**
 - আপনার কাজ শুনে ঠিক করে কোন ধরনের ব্যবসা আপনার client হতে পারে, তারপর internet আর map থেকে খোঁজে।
+- আপনার মতো একই ব্যবসার লোকদের বাদ দেয়, আর ছবি দেয় শুধু client-এর কাজের সঙ্গে মিললে।
 - আপনার Gmail থেকে email আর follow-up পাঠায়। শুরুতে বন্ধ থাকে, চালু করলে দিনে 20টা পর্যন্ত (কমানো-বাড়ানো যায়)।
 - কেউ উত্তর দিলে PC আর ফোনে জানায়, উত্তরের খসড়া লিখে দেয়।
 - WhatsApp, Facebook আর Instagram-এর message লিখে দেয়। WhatsApp-এ আপনি অনুমতি দিলে তবে যায়, Facebook আর Instagram-এ আপনি নিজে পাঠান।
@@ -150,7 +151,7 @@ An AI assistant for small businesses that runs on your own Windows PC. It unders
 
 ## What it does
 
-- **Clients:** works out who could buy what you sell, finds them on the web and the map, and sends emails and follow-ups from your Gmail. This is off until you switch it on, then up to 20 a day (you can change it). It tells you when someone replies and drafts the answer.
+- **Clients:** works out who could buy what you sell, finds them on the web and the map, and sends emails and follow-ups from your Gmail. It leaves out businesses that do the same work as you, and adds a photo only when it fits the client. This is off until you switch it on, then up to 20 a day (you can change it). It tells you when someone replies and drafts the answer.
 - **Messages:** writes WhatsApp, Facebook and Instagram messages. WhatsApp goes out only with your OK; Facebook and Instagram you send yourself.
 - **Writing:** letters, notices and company profiles as Word and PDF; titles, captions and hashtags for your reels; a portfolio page from your Facebook page.
 - **Every day:** reminders that ring your phone, spending notes with an Excel download, and a memory for what you tell it.
